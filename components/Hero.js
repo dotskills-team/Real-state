@@ -31,7 +31,15 @@ export default function Hero() {
   return (
     <section className="hero">
       <div className="hero-media">
-        <video className="hero-video" autoPlay muted loop playsInline poster="/hero-poster.jpg">
+        <video
+          className="hero-video"
+          autoPlay
+          muted
+          playsInline
+          poster="/hero-poster.jpg"
+          onLoadedMetadata={(e) => { e.currentTarget.currentTime = 5; }}
+          onEnded={(e) => { e.currentTarget.currentTime = 5; e.currentTarget.play(); }}
+        >
           <source src="/hero.mp4" type="video/mp4" />
         </video>
         <div className="hero-overlay" />

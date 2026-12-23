@@ -32,7 +32,7 @@ export default function AiAssistant() {
     <div className="ai-wrap">
       {open && (
         <div className="ai-panel">
-          <div className="ai-head"><img src="/ai-assistant.png" alt="" /><div><b>AI Assistant</b><span>Online · replies instantly</span></div><button onClick={() => setOpen(false)} aria-label="Close">×</button></div>
+          <div className="ai-head"><span className="ai-ico sm"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="6" rx="1.5" fill="#fff"/><rect x="17" y="13" width="4" height="6" rx="1.5" fill="#fff"/><path d="M19 19c0 2-2 3-5 3h-2"/></svg></span><div><b>AI Assistant</b><span>Online · replies instantly</span></div><button onClick={() => setOpen(false)} aria-label="Close">×</button></div>
           <div className="ai-body">
             {msgs.map((m, i) => <p key={i} className={m.me ? "me" : ""}>{m.t}</p>)}
             <div className="ai-quick">{QUICK.map((q) => <button key={q} onClick={() => send(q)}>{q}</button>)}</div>
@@ -44,7 +44,7 @@ export default function AiAssistant() {
           </form>
         </div>
       )}
-      <button className="ai-fab" onClick={() => setOpen((o) => !o)} aria-label="AI Assistant"><img src="/ai-assistant.png" alt="" /></button>
+      <button className="ai-fab" onClick={() => setOpen((o) => !o)} aria-label="AI Assistant"><span className="ai-tip"><b>Bismillah Golden Homes</b><small>AI Assistant · Ask me anything</small></span><span className="ai-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="6" rx="1.5" fill="#fff"/><rect x="17" y="13" width="4" height="6" rx="1.5" fill="#fff"/><path d="M19 19c0 2-2 3-5 3h-2"/></svg></span></button>
     </div>
   );
 }
