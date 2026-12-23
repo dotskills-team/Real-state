@@ -1828,3 +1828,12 @@ html,body{max-width:100%;overflow-x:clip}
 /* looser letter spacing for paragraph text */
 p, .hero-copy p, .hp-copy p, .unit-card p, .reel-info p, .lf-card p, .footer-brand p { letter-spacing: .02em; word-spacing: .06em; line-height: 1.75; }
 small, .eyebrow, .unit-loc { letter-spacing: .03em; }
+
+/* header: never overflow on phones/tablets */
+@media(max-width:1100px){.header-actions .login-link{display:none!important}}
+@media(max-width:700px){
+ .header-actions .book-btn,.header-actions .btn.book-btn{display:none!important}
+ .header-inner{flex-wrap:nowrap;min-width:0}.logo{min-width:0;flex:1 1 auto}.logo-text{min-width:0}
+ .logo-text strong,.logo-text span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .header-actions{flex:none}.burger{flex:none}
+}
