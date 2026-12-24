@@ -2,6 +2,7 @@
 
 
 import { useEffect, useState } from "react";
+import LangToggle from "./LangToggle";
 import Link from "next/link";
 
 export const NAV = [
@@ -10,6 +11,7 @@ export const NAV = [
   { label: "Buyer’s Guide", href: "/buyers-guide" },
   { label: "About Us", href: "/about-us" },
   { label: "Properties", href: "/properties" },
+  { label: "Import Business", href: "/import-business" },
 ];
 
 export default function Header({ solid = false }) {
@@ -56,6 +58,7 @@ export default function Header({ solid = false }) {
             <PhoneIcon />
             <span>Call UP</span>
           </a>
+          <LangToggle />
           <Link href="/login" className="login-link">Login</Link>
           <a href="#" className="btn btn-red book-btn">
             Book Now
@@ -84,6 +87,7 @@ export default function Header({ solid = false }) {
           ))}
         </ul>
         <div className="mobile-actions">
+          <LangToggle className="lt-mobile" />
           <Link href="/login" className="btn" style={{ width: "100%", marginBottom: 10 }} onClick={() => setOpen(false)}>Login</Link>
           <a href="#" className="btn btn-red" style={{ width: "100%" }}>
             Book Now

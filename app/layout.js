@@ -10,6 +10,7 @@ import "@fontsource/manrope/800.css";
 import "./globals.css";
 import "./ui.css";
 import AiAssistant from "../components/AiAssistant";
+import LangManager from "../components/LangManager";
 
 export const metadata = {
   title: "Bismillah Golden Homes Limited | Land Property & Ready Flats, Uttara Dhaka",
@@ -20,7 +21,7 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body>{children}<AiAssistant /></body>
+      <body>{children}<AiAssistant /><LangManager /></body>
     </html>
   );
 }

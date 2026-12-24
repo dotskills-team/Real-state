@@ -1,7 +1,7 @@
 export const ROLES = {
-  admin: { label: "Admin", name: "Rahim Uddin", title: "Managing Director", email: "admin@bgh.demo", desc: "Full access to every module, report and setting.", nav: ["overview","projects","customers","leads","visits","bookings","payments","expenses","contractors","employees","attendance","leave","salary","documents","reports","settings"] },
+  admin: { label: "Admin", name: "Rahim Uddin", title: "Managing Director", email: "admin@bgh.demo", desc: "Full access to every module, report and setting.", nav: ["overview","projects","customers","leads","visits","bookings","payments","expenses","contractors","imports","employees","attendance","leave","salary","documents","reports","settings"] },
   sales: { label: "Sales Manager", name: "Nusrat Jahan", title: "Head of Sales", email: "sales@bgh.demo", desc: "Leads, site visits, bookings and unit availability.", nav: ["overview","projects","customers","leads","visits","bookings","documents","reports"] },
-  accountant: { label: "Accountant", name: "Tanvir Ahmed", title: "Finance & Accounts", email: "accounts@bgh.demo", desc: "Collections, installments, expenses and payroll.", nav: ["overview","payments","expenses","contractors","salary","reports"] },
+  accountant: { label: "Accountant", name: "Tanvir Ahmed", title: "Finance & Accounts", email: "accounts@bgh.demo", desc: "Collections, installments, expenses and payroll.", nav: ["overview","payments","expenses","contractors","imports","salary","reports"] },
   hr: { label: "HR Manager", name: "Farhana Akter", title: "Human Resources", email: "hr@bgh.demo", desc: "Employees, attendance, leave and salary.", nav: ["overview","employees","attendance","leave","salary","documents","reports"] },
 };
 
@@ -9,10 +9,12 @@ export const GROUPS = [
   { t: "Main", k: ["overview"] },
   { t: "Property & Sales", k: ["projects", "customers", "leads", "visits", "bookings"] },
   { t: "Finance", k: ["payments", "expenses", "contractors"] },
+  { t: "Import Business", k: ["imports"] },
   { t: "People & HR", k: ["employees", "attendance", "leave", "salary"] },
   { t: "More", k: ["documents", "reports", "settings"] },
 ];
 export const NAV = {
+  imports: { label: "Import Business", icon: "building" },
   customers: { label: "Customers", icon: "users" },
   visits: { label: "Site Visits", icon: "building" },
   expenses: { label: "Expenses", icon: "cash" },
@@ -226,4 +228,28 @@ export const DOCS = [
   { name: "Land deed · Purbachal plots", type: "Legal", date: "Mar 2026" },
   { name: "Payment receipt format", type: "Finance", date: "Jan 2026" },
   { name: "Employee handbook", type: "HR", date: "Feb 2026" },
+];
+
+export const IMPORT_MONTHS = ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+export const IMPORT_VALUE = [38, 52, 44, 61, 70, 82]; // $K
+export const IMPORT_ORIGINS = [
+  { label: "China", value: 46, color: "#e4002b" }, { label: "India", value: 22, color: "#f59e0b" },
+  { label: "Thailand", value: 14, color: "#1d4ed8" }, { label: "Italy", value: 10, color: "#0f9d74" }, { label: "Other", value: 8, color: "#7c3aed" },
+];
+export const IMPORT_STAGES = ["Ordered", "In transit", "At port", "Customs", "Delivered"];
+export const SHIPMENTS = [
+  { id: "SH-2201", item: "Floor tiles (40ft x2)", supplier: "Foshan Ceramics", origin: "China", value: "$38,400", eta: "02 Jan", stage: 1 },
+  { id: "SH-2200", item: "Passenger lifts (4 units)", supplier: "Orient Lift Co.", origin: "China", value: "$96,000", eta: "15 Jan", stage: 0 },
+  { id: "SH-2199", item: "Sanitary ware", supplier: "Morbi Exports", origin: "India", value: "$22,300", eta: "28 Dec", stage: 2 },
+  { id: "SH-2198", item: "Marble slabs", supplier: "Carrara Stone", origin: "Italy", value: "$41,700", eta: "26 Dec", stage: 3 },
+  { id: "SH-2197", item: "Electrical cables", supplier: "Siam Wire", origin: "Thailand", value: "$18,900", eta: "20 Dec", stage: 4 },
+  { id: "SH-2196", item: "Door hardware", supplier: "Foshan Ceramics", origin: "China", value: "$9,600", eta: "18 Dec", stage: 4 },
+];
+export const SUPPLIERS = [{ name: "Foshan Ceramics", value: 5 }, { name: "Orient Lift", value: 3 }, { name: "Morbi Exports", value: 3 }, { name: "Siam Wire", value: 2 }];
+export const IMPORT_PLANNED = [
+  ["LC & bank guarantee tracking", "এলসি ও ব্যাংক গ্যারান্টি ট্র্যাকিং"],
+  ["Customs duty & landed-cost calculator", "কাস্টমস শুল্ক ও ল্যান্ডেড কস্ট ক্যালকুলেটর"],
+  ["Supplier rating & price comparison", "সরবরাহকারী রেটিং ও দামের তুলনা"],
+  ["Shipping document vault (B/L, invoice)", "শিপিং ডকুমেন্ট ভল্ট (বি/এল, ইনভয়েস)"],
+  ["Auto-link imports to project stock", "আমদানি পণ্য প্রকল্পের স্টকে স্বয়ংক্রিয় যুক্ত"],
 ];

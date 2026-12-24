@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { tr } from "./i18n";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AreaChart, BarChart, Donut, Spark, HBars, Funnel } from "./charts";
@@ -29,28 +30,32 @@ const Ico = ({ n, s = 18 }) => (
   <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={I[n]} /></svg>
 );
 
+const LangCtx = createContext("en");
+const useT = () => { const l = useContext(LangCtx); return (s) => tr(l, s); };
 const sum = (a) => a.reduce((x, y) => x + y, 0);
 
 function Kpi({ label, value, delta, up = true, data, color }) {
+  const T = useT();
   return (
     <div className="d-kpi">
-      <div className="d-kpi-top"><span>{label}</span>{data && <Spark data={data} color={color} />}</div>
+      <div className="d-kpi-top"><span>{T(label)}</span>{data && <Spark data={data} color={color} />}</div>
       <b>{value}</b>
       {delta && <em className={up ? "up" : "down"}><Ico n="up" s={13} />{delta}</em>}
     </div>
   );
 }
-const Card = ({ title, sub, action, children, className = "" }) => (
+const Card = ({ title, sub, action, children, className = "" }) => { const T = useT(); return (
   <section className={"d-card " + className}>
     {(title || action) && (
-      <header><div><h3>{title}</h3>{sub && <p>{sub}</p>}</div>{action}</header>
+      <header><div><h3>{T(title)}</h3>{sub && <p>{T(sub)}</p>}</div>{action}</header>
     )}
     {children}
   </section>
-);
-const Pill = ({ t }) => {
+); };
+const Pill = ({ t: txt }) => {
+  const T = useT(); const t = txt;
   const c = { Confirmed: "g", Completed: "g", Active: "g", Approved: "g", Present: "g", Paid: "g", Pending: "o", Probation: "o", Late: "o", Hold: "o", Cancelled: "r", Absent: "r", "On leave": "b", Draft: "b" }[t] || "b";
-  return <span className={"d-pill " + c}>{t}</span>;
+  return <span className={"d-pill " + c}>{T(t)}</span>;
 };
 
 /* ---------------- OVERVIEWS ---------------- */
@@ -359,11 +364,12 @@ function Reports({ role, toast }) {
 }
 
 function Table({ title, add, cols, rows, toast }) {
+  const T = useT();
   const [q, setQ] = useState("");
   const f = rows.filter((r) => JSON.stringify(r).toLowerCase().includes(q.toLowerCase()));
   return (
     <Card title={title} sub={f.length + " records"} action={<div className="d-act"><input className="d-input" placeholder="Search…" value={q} onChange={(e) => setQ(e.target.value)} /><button className="d-btn" onClick={() => toast(add + " form (demo)")}><Ico n="plus" s={15} />{add}</button></div>}>
-      <div className="d-table-wrap"><table className="d-table"><thead><tr>{cols.map((c) => <th key={c[0]}>{c[0]}</th>)}</tr></thead>
+      <div className="d-table-wrap"><table className="d-table"><thead><tr>{cols.map((c) => <th key={c[0]}>{T(c[0])}</th>)}</tr></thead>
         <tbody>{f.map((r, i) => <tr key={i}>{cols.map((c) => <td key={c[0]}>{c[2] ? <Pill t={r[c[1]]} /> : c[1] === "paid" ? <><div className="mini"><i style={{ width: r.paid + "%" }} /></div><small>{r.paid}%</small></> : c[1] === "name" ? <b>{r[c[1]]}</b> : r[c[1]]}</td>)}</tr>)}</tbody></table></div>
     </Card>
   );
@@ -379,6 +385,14 @@ function Settings({ toast }) {
   );
 }
 
+function stageClass(i, s) { return i < s ? "done" : i === s ? "now" : ""; }
+function Imports() {
+  const T = useT(); const lang = useContext(LangCtx);
+  return (
+    <div className="d-soon big"><b>{T("Coming soon")}</b><span>{lang === "bn" ? "আমদানি ব্যবসা মডিউল শীঘ্রই আসছে।" : "The Import Business module is coming soon."}</span></div>
+  );
+}
+
 /* ---------------- SHELL ---------------- */
 export default function DashApp() {
   const router = useRouter();
@@ -387,6 +401,10 @@ export default function DashApp() {
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState(false);
   const [toastMsg, setToastMsg] = useState("");
+  const [lang, setLang] = useState("en");
+  useEffect(() => { const l = localStorage.getItem("bgh_lang"); if (l) setLang(l); }, []);
+  const toggleLang = () => { const n = lang === "en" ? "bn" : "en"; setLang(n); localStorage.setItem("bgh_lang", n); window.dispatchEvent(new CustomEvent("bgh-lang", { detail: n })); };
+  const T = (s) => tr(lang, s);
 
   useEffect(() => {
     const r = sessionStorage.getItem("bgh_role");
@@ -402,32 +420,34 @@ export default function DashApp() {
   const content = useMemo(() => {
     if (!role) return null;
     if (view === "overview") return { admin: <OverviewAdmin />, sales: <OverviewSales />, accountant: <OverviewAccounts />, hr: <OverviewHR /> }[role];
-    return { projects: <Projects />, customers: <Table toast={toast} title="Customers" add="Add customer" cols={[["Name","name"],["Phone","phone"],["Unit","unit"],["Type","type"],["Value","value"],["Since","since"]]} rows={D.CUSTOMERS} />, visits: <Table toast={toast} title="Site visits" add="Schedule visit" cols={[["When","when"],["Visitor","name"],["Project","project"],["Agent","agent"],["Status","state",1]]} rows={D.VISITS} />, expenses: <Table toast={toast} title="Expenses" add="Add expense" cols={[["Date","date"],["Head","head"],["Vendor","vendor"],["Amount","amount"],["Status","state",1]]} rows={D.EXPENSES} />, contractors: <Table toast={toast} title="Contractors & vendors" add="Add contractor" cols={[["Name","name"],["Work","work"],["Project","project"],["Contract","contract"],["Paid %","paid"],["Status","state",1]]} rows={D.CONTRACTORS} />, attendance: <Table toast={toast} title="Today's attendance" add="Mark attendance" cols={[["Employee","name"],["Check in","in"],["Check out","out"],["Status","state",1]]} rows={D.ATT_TODAY} />, leave: <Card title="Leave requests" sub="Approve or reject"><LeaveList /></Card>, documents: <Table toast={toast} title="Documents" add="Upload file" cols={[["File","name"],["Type","type"],["Date","date"]]} rows={D.DOCS} />, settings: <Settings toast={toast} />, leads: <Leads toast={toast} />, bookings: <Bookings toast={toast} />, payments: <Payments toast={toast} />, employees: <Employees toast={toast} />, salary: <Salary toast={toast} />, reports: <Reports role={role} toast={toast} /> }[view];
-  }, [role, view]);
+    return { projects: <Projects />, imports: <Imports />, customers: <Table toast={toast} title="Customers" add="Add customer" cols={[["Name","name"],["Phone","phone"],["Unit","unit"],["Type","type"],["Value","value"],["Since","since"]]} rows={D.CUSTOMERS} />, visits: <Table toast={toast} title="Site visits" add="Schedule visit" cols={[["When","when"],["Visitor","name"],["Project","project"],["Agent","agent"],["Status","state",1]]} rows={D.VISITS} />, expenses: <Table toast={toast} title="Expenses" add="Add expense" cols={[["Date","date"],["Head","head"],["Vendor","vendor"],["Amount","amount"],["Status","state",1]]} rows={D.EXPENSES} />, contractors: <Table toast={toast} title="Contractors & vendors" add="Add contractor" cols={[["Name","name"],["Work","work"],["Project","project"],["Contract","contract"],["Paid %","paid"],["Status","state",1]]} rows={D.CONTRACTORS} />, attendance: <Table toast={toast} title="Today's attendance" add="Mark attendance" cols={[["Employee","name"],["Check in","in"],["Check out","out"],["Status","state",1]]} rows={D.ATT_TODAY} />, leave: <Card title="Leave requests" sub="Approve or reject"><LeaveList /></Card>, documents: <Table toast={toast} title="Documents" add="Upload file" cols={[["File","name"],["Type","type"],["Date","date"]]} rows={D.DOCS} />, settings: <Settings toast={toast} />, leads: <Leads toast={toast} />, bookings: <Bookings toast={toast} />, payments: <Payments toast={toast} />, employees: <Employees toast={toast} />, salary: <Salary toast={toast} />, reports: <Reports role={role} toast={toast} /> }[view];
+  }, [role, view, lang]);
 
   if (!R) return <div className="d-loading">Loading dashboard…</div>;
 
   return (
+    <LangCtx.Provider value={lang}>
     <div className="d-app">
       <aside className={"d-side " + (open ? "open" : "")}>
         <Link href="/" className="d-brand"><img src="/logo.png" alt="" /><div><b>Bismillah Golden</b><span>Homes Limited</span></div></Link>
-        <nav>{D.GROUPS.map((g) => { const ks = g.k.filter((k) => R.nav.includes(k)); return ks.length ? (<div className="grp" key={g.t}><p>{g.t}</p>{ks.map((k) => (<button key={k} className={view === k ? "on" : ""} onClick={() => { setView(k); setOpen(false); }}><Ico n={D.NAV[k].icon} />{D.NAV[k].label}</button>))}</div>) : null; })}</nav>
-        <div className="d-demo"><b>Demo mode</b><p>All data shown here is sample data for presentation.</p></div>
+        <nav>{D.GROUPS.map((g) => { const ks = g.k.filter((k) => R.nav.includes(k)); return ks.length ? (<div className="grp" key={g.t}><p>{T(g.t)}</p>{ks.map((k) => (<button key={k} className={view === k ? "on" : ""} onClick={() => { setView(k); setOpen(false); }}><Ico n={D.NAV[k].icon} />{T(D.NAV[k].label)}</button>))}</div>) : null; })}</nav>
+        <div className="d-demo"><b>{T("Demo mode")}</b><p>{T("All data shown here is sample data for presentation.")}</p></div>
       </aside>
       {open && <div className="d-scrim" onClick={() => setOpen(false)} />}
       <div className="d-main">
         <header className="d-top">
           <button className="d-burger" onClick={() => setOpen(true)} aria-label="Menu"><Ico n="menu" /></button>
-          <div className="d-title"><h1>{D.NAV[view].label}</h1><p>Welcome back, {R.name.split(" ")[0]} · {new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</p></div>
-          <div className="d-search"><Ico n="search" s={16} /><input placeholder="Search anything…" /></div>
+          <div className="d-title"><h1>{T(D.NAV[view].label)}</h1><p>{T("Welcome back, ")}{R.name.split(" ")[0]} · {new Date().toLocaleDateString(lang === "bn" ? "bn-BD" : "en-GB", { weekday: "long", day: "numeric", month: "long" })}</p></div>
+          <div className="d-search"><Ico n="search" s={16} /><input placeholder={T("Search anything…")} /></div>
+          <div className="lt dash" data-lang={lang} role="group" aria-label="Language"><i className="lt-thumb" /><button type="button" className={lang === "en" ? "on" : ""} onClick={() => lang !== "en" && toggleLang()}>EN</button><button type="button" className={lang === "bn" ? "on" : ""} onClick={() => lang !== "bn" && toggleLang()}>বাং</button></div>
           <button className="d-icon" onClick={() => toast("3 new notifications (demo)")} aria-label="Notifications"><Ico n="bell" /><i /></button>
           <div className="d-user">
             <button onClick={() => setMenu((m) => !m)}><span className="av">{R.name.split(" ").map((n) => n[0]).join("")}</span><span className="nm"><b>{R.name}</b><small>{R.label}</small></span></button>
             {menu && (
               <div className="d-menu">
-                <p>Switch role (demo)</p>
+                <p>{T("Switch role (demo)")}</p>
                 {Object.entries(D.ROLES).map(([k, v]) => <button key={k} className={k === role ? "on" : ""} onClick={() => switchRole(k)}>{v.label}{k === role && <Ico n="check" s={14} />}</button>)}
-                <hr /><button onClick={logout}><Ico n="out" s={15} />Log out</button>
+                <hr /><button onClick={logout}><Ico n="out" s={15} />{T("Log out")}</button>
               </div>
             )}
           </div>
@@ -436,5 +456,6 @@ export default function DashApp() {
       </div>
       {toastMsg && <div className="d-toast"><Ico n="check" s={15} />{toastMsg}</div>}
     </div>
+    </LangCtx.Provider>
   );
 }

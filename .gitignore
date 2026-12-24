@@ -5,5 +5,5 @@
 .DS_Store
 *.pem
 npm-debug.log*
-.env*
 .vercel
+config.bat
